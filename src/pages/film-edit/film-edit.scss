@@ -1,0 +1,79 @@
+.film-form {
+  width: min(100%, 1100px);
+  margin-inline: auto;
+}
+
+.loading-state {
+  display: grid;
+  place-items: center;
+  min-height: 16rem;
+}
+
+mat-card-content {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.form-grid,
+.person-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.editor-section {
+  display: grid;
+  gap: 1rem;
+}
+
+.section-header,
+.nested-header,
+.form-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.section-header h3,
+.nested-header h4,
+.form-summary h3 {
+  margin: 0;
+}
+
+.section-header p {
+  margin: 0.35rem 0 0;
+  color: rgba(0, 0, 0, 0.7);
+}
+
+.cards-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.nested-card {
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.form-summary,
+.section-errors {
+  border-radius: 0.75rem;
+  padding: 0.875rem 1rem;
+  background: #fff4e5;
+  color: #7a4b00;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.empty-state {
+  margin: 0;
+  color: rgba(0, 0, 0, 0.65);
+}
+
+mat-form-field {
+  width: 100%;
+}

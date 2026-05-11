@@ -1,14 +1,16 @@
 import { inject, Injectable } from '@angular/core';
-import { catchError, Observable } from 'rxjs';
+import { catchError, map, Observable } from 'rxjs';
 import { Film } from '../entities/film';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { environment } from '../environments/environment';
 import { UsersService } from './users-service';
+import { Person } from '../entities/person';
+import { Postava } from '../entities/postava';
 
 // @Injectable({
 //   providedIn: 'root',
 // })
-@Injectable() // nepíšeme providedIn, vytvorí sa nová service pre každý Films komponent, vďaka jeho providers sekcii
+@Injectable() // nepiseme providedIn, vytvori sa nova service pre kazdy Films komponent, vdaka jeho providers sekcii
 export class FilmsService {
   http = inject(HttpClient);
   usersService = inject(UsersService);
@@ -20,7 +22,7 @@ export class FilmsService {
 
   getTokenHeader(): {[header:string]: string} | undefined {
     if (this.token) {
-      return {'X-Auth-Token': this.token}
+      return {'X-Auth-Token': this.token};
     }
     return undefined;
   }
@@ -32,9 +34,56 @@ export class FilmsService {
     if (! Number.isNaN(Number(indexFrom))) httpParams = httpParams.set('indexFrom', indexFrom!);
     if (indexTo) httpParams = httpParams.set('indexTo', indexTo);
     if (search) httpParams = httpParams.set('search', search);
-    // let options = { params: httpParams, headers: this.getTokenHeader()};
-    let options = { params: httpParams};
+    const options = { params: httpParams };
     return this.http.get<FilmsResponse>(this.url + 'films', options);
+  }
+
+  getFilm(id: number): Observable<Film> {
+    return this.http.get<Film>(`${this.url}films/${id}`, {
+      headers: this.getTokenHeader()
+    }).pipe(
+      map(jsonFilm => this.mapFilm(jsonFilm)),
+      catchError(error => this.usersService.processError(error))
+    );
+  }
+
+  saveFilm(film: Film): Observable<Film> {
+    return this.http.post<Film>(`${this.url}films`, film, {
+      headers: this.getTokenHeader()
+    }).pipe(
+      map(jsonFilm => this.mapFilm(jsonFilm)),
+      catchError(error => this.usersService.processError(error))
+    );
+  }
+
+  private mapFilm(jsonFilm: Film): Film {
+    return new Film(
+      jsonFilm.nazov,
+      Number(jsonFilm.rok),
+      jsonFilm.slovenskyNazov ?? '',
+      jsonFilm.imdbID ?? '',
+      (jsonFilm.reziser ?? []).map(person => this.mapPerson(person)),
+      (jsonFilm.postava ?? []).map(postava => this.mapPostava(postava)),
+      jsonFilm.poradieVRebricku ?? {},
+      jsonFilm.id
+    );
+  }
+
+  private mapPerson(jsonPerson?: Person): Person {
+    return new Person(
+      Number(jsonPerson?.id ?? 0),
+      jsonPerson?.krstneMeno ?? '',
+      jsonPerson?.stredneMeno ?? '',
+      jsonPerson?.priezvisko ?? ''
+    );
+  }
+
+  private mapPostava(jsonPostava?: Postava): Postava {
+    return new Postava(
+      jsonPostava?.postava ?? '',
+      jsonPostava?.dolezitost ?? 'hlavn\u00E1 postava',
+      this.mapPerson(jsonPostava?.herec)
+    );
   }
 }
 
@@ -45,10 +94,10 @@ export interface FilmsResponse {
 
 export class FilmsQuery {
   constructor(
-    public orderBy?:string, 
-    public descending?: boolean, 
-    public indexFrom?: number, 
-    public indexTo?: number, 
+    public orderBy?:string,
+    public descending?: boolean,
+    public indexFrom?: number,
+    public indexTo?: number,
     public search?: string
   ){}
 }

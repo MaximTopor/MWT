@@ -1,0 +1,233 @@
+@let film = filmForm;
+@let summaryErrors = allErrorMessages(film);
+
+@if(loading()) {
+  <div class="loading-state">
+    <mat-spinner diameter="48"></mat-spinner>
+  </div>
+} @else {
+  <form class="film-form" (submit)="onSubmit($event)">
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>{{title()}}</mat-card-title>
+      </mat-card-header>
+
+      <mat-card-content>
+        @if(summaryErrors.length) {
+          <section class="form-summary">
+            <h3>Please fix the form</h3>
+            @for(error of summaryErrors; track error) {
+              <div>{{error}}</div>
+            }
+          </section>
+        }
+
+        <section class="form-grid">
+          <mat-form-field>
+            <mat-label>Original title</mat-label>
+            <input matInput [formField]="film.nazov">
+            <mat-error>{{firstErrorMessage(film.nazov)}}</mat-error>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Slovak title</mat-label>
+            <input matInput [formField]="film.slovenskyNazov">
+            <mat-error>{{firstErrorMessage(film.slovenskyNazov)}}</mat-error>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>IMDb id</mat-label>
+            <input matInput [formField]="film.imdbID" placeholder="tt1234567">
+            <mat-error>{{firstErrorMessage(film.imdbID)}}</mat-error>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Year</mat-label>
+            <input matInput type="number" [formField]="film.rok">
+            <mat-error>{{firstErrorMessage(film.rok)}}</mat-error>
+          </mat-form-field>
+        </section>
+
+        <section class="editor-section">
+          <div class="section-header">
+            <div>
+              <h3>Rankings</h3>
+              <p>Edit every ranking position stored in the film.</p>
+            </div>
+            <button mat-stroked-button type="button" (click)="addRanking()">Add ranking</button>
+          </div>
+
+          @if(allErrorMessages(film.rankings).length) {
+            <div class="section-errors">
+              @for(error of allErrorMessages(film.rankings); track error) {
+                <div>{{error}}</div>
+              }
+            </div>
+          }
+
+          <div class="cards-grid">
+            @for(ranking of film.rankings; track $index; let index = $index) {
+              <article class="nested-card">
+                <div class="nested-header">
+                  <h4>Ranking {{index + 1}}</h4>
+                  <button mat-icon-button type="button" aria-label="Remove ranking" (click)="removeRanking(index)">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </div>
+
+                <mat-form-field>
+                  <mat-label>Ranking name</mat-label>
+                  <input matInput [formField]="ranking.name">
+                  <mat-error>{{firstErrorMessage(ranking.name)}}</mat-error>
+                </mat-form-field>
+
+                <mat-form-field>
+                  <mat-label>Position</mat-label>
+                  <input matInput type="number" [formField]="ranking.value">
+                  <mat-error>{{firstErrorMessage(ranking.value)}}</mat-error>
+                </mat-form-field>
+              </article>
+            } @empty {
+              <p class="empty-state">No rankings yet.</p>
+            }
+          </div>
+        </section>
+
+        <section class="editor-section">
+          <div class="section-header">
+            <div>
+              <h3>Directors</h3>
+              <p>Add and remove directors of the film.</p>
+            </div>
+            <button mat-stroked-button type="button" (click)="addDirector()">Add director</button>
+          </div>
+
+          @if(allErrorMessages(film.reziser).length) {
+            <div class="section-errors">
+              @for(error of allErrorMessages(film.reziser); track error) {
+                <div>{{error}}</div>
+              }
+            </div>
+          }
+
+          <div class="cards-grid">
+            @for(director of film.reziser; track $index; let index = $index) {
+              <article class="nested-card">
+                <div class="nested-header">
+                  <h4>Director {{index + 1}}</h4>
+                  <button mat-icon-button type="button" aria-label="Remove director" (click)="removeDirector(index)">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </div>
+
+                <mat-form-field>
+                  <mat-label>First name</mat-label>
+                  <input matInput [formField]="director.krstneMeno">
+                  <mat-error>{{firstErrorMessage(director.krstneMeno)}}</mat-error>
+                </mat-form-field>
+
+                <mat-form-field>
+                  <mat-label>Middle name</mat-label>
+                  <input matInput [formField]="director.stredneMeno">
+                </mat-form-field>
+
+                <mat-form-field>
+                  <mat-label>Last name</mat-label>
+                  <input matInput [formField]="director.priezvisko">
+                  <mat-error>{{firstErrorMessage(director.priezvisko)}}</mat-error>
+                </mat-form-field>
+              </article>
+            } @empty {
+              <p class="empty-state">No directors yet.</p>
+            }
+          </div>
+        </section>
+
+        <section class="editor-section">
+          <div class="section-header">
+            <div>
+              <h3>Characters</h3>
+              <p>Edit staged characters and the actors behind them.</p>
+            </div>
+            <button mat-stroked-button type="button" (click)="addCharacter()">Add character</button>
+          </div>
+
+          @if(allErrorMessages(film.postava).length) {
+            <div class="section-errors">
+              @for(error of allErrorMessages(film.postava); track error) {
+                <div>{{error}}</div>
+              }
+            </div>
+          }
+
+          <div class="cards-grid">
+            @for(character of film.postava; track $index; let index = $index) {
+              <article class="nested-card">
+                <div class="nested-header">
+                  <h4>Character {{index + 1}}</h4>
+                  <button mat-icon-button type="button" aria-label="Remove character" (click)="removeCharacter(index)">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </div>
+
+                <mat-form-field>
+                  <mat-label>Character name</mat-label>
+                  <input matInput [formField]="character.postava">
+                  <mat-error>{{firstErrorMessage(character.postava)}}</mat-error>
+                </mat-form-field>
+
+                <mat-form-field>
+                  <mat-label>Character type</mat-label>
+                  <mat-select [formField]="character.dolezitost">
+                    @for(option of roleOptions; track option) {
+                      <mat-option [value]="option">
+                        @if(option === 'hlavn\u00E1 postava') {
+                          Main character
+                        } @else {
+                          Supporting character
+                        }
+                      </mat-option>
+                    }
+                  </mat-select>
+                  <mat-error>{{firstErrorMessage(character.dolezitost)}}</mat-error>
+                </mat-form-field>
+
+                <div class="person-grid">
+                  <mat-form-field>
+                    <mat-label>Actor first name</mat-label>
+                    <input matInput [formField]="character.herec.krstneMeno">
+                    <mat-error>{{firstErrorMessage(character.herec.krstneMeno)}}</mat-error>
+                  </mat-form-field>
+
+                  <mat-form-field>
+                    <mat-label>Actor middle name</mat-label>
+                    <input matInput [formField]="character.herec.stredneMeno">
+                  </mat-form-field>
+
+                  <mat-form-field>
+                    <mat-label>Actor last name</mat-label>
+                    <input matInput [formField]="character.herec.priezvisko">
+                    <mat-error>{{firstErrorMessage(character.herec.priezvisko)}}</mat-error>
+                  </mat-form-field>
+                </div>
+              </article>
+            } @empty {
+              <p class="empty-state">No characters yet.</p>
+            }
+          </div>
+        </section>
+      </mat-card-content>
+
+      <mat-card-actions class="form-actions">
+        <a mat-button routerLink="/films">Cancel</a>
+        <button mat-flat-button type="submit" [disabled]="saving() || film().invalid()">
+          @if(saving()) {
+            Saving...
+          } @else {
+            Save film
+          }
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  </form>
+}

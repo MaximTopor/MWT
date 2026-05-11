@@ -1,33 +1,53 @@
+@if(loggedUser()) {
+  <div class="films-toolbar">
+    <a matButton routerLink="/films/new">Add film</a>
+  </div>
+}
+
 <mat-form-field>
   <mat-label>Filter</mat-label>
   <input matInput (keyup)="onFilter($event)">
   <mat-hint>Search by substring</mat-hint>
 </mat-form-field>
+
 <table matSort mat-table [dataSource]="films()" multiTemplateDataRows (matSortChange)="onSortEvent($event)">
   <ng-container matColumnDef="id">
     <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
     <td mat-cell *matCellDef="let film">{{film.id}}</td>
   </ng-container>
+
   <ng-container matColumnDef="nazov">
-    <th mat-header-cell *matHeaderCellDef mat-sort-header>Názov</th>
+    <th mat-header-cell *matHeaderCellDef mat-sort-header>Nazov</th>
     <td mat-cell *matCellDef="let film">{{film.nazov}}</td>
   </ng-container>
+
   <ng-container matColumnDef="slovenskyNazov">
-    <th mat-header-cell *matHeaderCellDef mat-sort-header>Slovenský názov</th>
+    <th mat-header-cell *matHeaderCellDef mat-sort-header>Slovensky nazov</th>
     <td mat-cell *matCellDef="let film">{{film.slovenskyNazov}}</td>
   </ng-container>
+
   <ng-container matColumnDef="rok">
     <th mat-header-cell *matHeaderCellDef mat-sort-header>Rok</th>
     <td mat-cell *matCellDef="let film">{{film.rok}}</td>
   </ng-container>
+
   <ng-container matColumnDef="afi1998">
     <th mat-header-cell *matHeaderCellDef mat-sort-header>AFI 1998</th>
     <td mat-cell *matCellDef="let film">{{film.poradieVRebricku['AFI 1998']}}</td>
   </ng-container>
+
   <ng-container matColumnDef="afi2007">
     <th mat-header-cell *matHeaderCellDef mat-sort-header>AFI 2007</th>
     <td mat-cell *matCellDef="let film">{{film.poradieVRebricku['AFI 2007']}}</td>
   </ng-container>
+
+  <ng-container matColumnDef="actions">
+    <th mat-header-cell *matHeaderCellDef>Actions</th>
+    <td mat-cell *matCellDef="let film">
+      <a matButton [routerLink]="['/films/edit', film.id]" (click)="$event.stopPropagation()">Edit</a>
+    </td>
+  </ng-container>
+
   <ng-container matColumnDef="expand">
     <th mat-header-cell *matHeaderCellDef aria-label="row actions">&nbsp;</th>
     <td mat-cell *matCellDef="let film">
@@ -42,26 +62,27 @@
       </button>
     </td>
   </ng-container>
+
   <ng-container matColumnDef="expandedDetail">
     <td mat-cell *matCellDef="let film" [attr.colspan]="columns().length">
-      <div class="example-element-detail-wrapper"
-        [class.example-element-detail-wrapper-expanded]="film == expandedFilm">
+      <div class="example-element-detail-wrapper" [class.example-element-detail-wrapper-expanded]="film == expandedFilm">
         <div class="example-element-detail">
           <section>
-            <h3>Režiséri:</h3>
+            <h3>Reziseri:</h3>
             @for(reziser of film.reziser; track $index) {
               <div>{{reziser.krstneMeno}} {{reziser.stredneMeno}} {{reziser.priezvisko}}</div>
             }
           </section>
+
           <section>
             <h3>Postavy:</h3>
             @for(postava of film.postava; track $index) {
               <div>
-              @if(postava.dolezitost === "hlavná postava") {
-                <strong>{{postava.postava}}</strong>: {{postava.herec.krstneMeno}} {{postava.herec.stredneMeno}} {{postava.herec.priezvisko}}
-              } @else {
-                <em>{{postava.postava}}</em>: {{postava.herec.krstneMeno}} {{postava.herec.stredneMeno}} {{postava.herec.priezvisko}}
-              }
+                @if(postava.dolezitost === "hlavn\u00E1 postava") {
+                  <strong>{{postava.postava}}</strong>: {{postava.herec.krstneMeno}} {{postava.herec.stredneMeno}} {{postava.herec.priezvisko}}
+                } @else {
+                  <em>{{postava.postava}}</em>: {{postava.herec.krstneMeno}} {{postava.herec.stredneMeno}} {{postava.herec.priezvisko}}
+                }
               </div>
             }
           </section>
@@ -81,10 +102,12 @@
     <tr mat-row *matRowDef="let film; columns: columns()"></tr>
   }
 </table>
+
 @if(loading()) {
   <p>loading ...</p>
   <mat-spinner></mat-spinner>
 }
+
 <mat-paginator [length]="filmsResponse()?.totalCount || 0"
               [pageSize]="5"
               [pageSizeOptions]="[2, 5, 10, 25, 100]"
